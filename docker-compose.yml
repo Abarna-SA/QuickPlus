@@ -1,0 +1,106 @@
+services:
+  # ── API Server ──
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - ENVIRONMENT=development
+      - DEBUG=true
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/quickplus?schema=public
+      - DIRECT_URL=postgresql://postgres:postgres@db:5432/quickplus?schema=public
+      - REDIS_URL=redis://redis:6379/0
+      - JWT_PRIVATE_KEY_FILE=secrets/jwt_private.pem
+      - JWT_PUBLIC_KEY_FILE=secrets/jwt_public.pem
+      - CORS_ORIGINS=["http://localhost:3000","http://localhost:8080"]
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: "1.0"
+    networks:
+      - quickplus
+
+  # ── PostgreSQL (Development) ──
+  db:
+    image: postgres:16-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: quickplus
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    networks:
+      - quickplus
+
+  # ── Redis (Caching + Rate Limiting + Celery Broker) ──
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+    networks:
+      - quickplus
+
+  # ── Celery Worker (Background Jobs) ──
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    command: celery -A infrastructure.tasks.celery_app worker --loglevel=info --concurrency=2
+    environment:
+      - ENVIRONMENT=development
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/quickplus?schema=public
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    networks:
+      - quickplus
+
+volumes:
+  postgres_data:
+  redis_data:
+
+
+networks:
+  quickplus:
+    driver: bridge

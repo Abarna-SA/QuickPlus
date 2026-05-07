@@ -1,0 +1,131 @@
+# ═══════════════════════════════════════════════════════════════════
+# Quick+ PhishGuard — Root .gitignore
+# Monorepo: Backend (Python) · Mobile (Flutter) · Landing (Next.js)
+# ═══════════════════════════════════════════════════════════════════
+
+# ── Dev Tooling & IDE (never expose) ──────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.sublime-project
+*.sublime-workspace
+pyrightconfig.json
+.editorconfig
+
+# ── Internal Docs & Planning (private) ────────────────────────────
+docs/
+.agents/
+
+# ── GitHub Workflows & CI Config (private) ────────────────────────
+.github/
+
+# ── Python Runtime ────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.egg
+*.whl
+dist/
+*.so
+.python-version
+.ruff_cache/
+.mypy_cache/
+.pytype/
+
+# ── Virtual Environments ──────────────────────────────────────────
+.venv/
+venv/
+env/
+
+# ════════════════════════════════════════════════════════════════════
+# BACKEND SOURCE CODE — Hidden from GitHub (structure only via .gitkeep)
+# ════════════════════════════════════════════════════════════════════
+# Block all Python source in the application, domain, and infrastructure layers.
+# Config files (Dockerfile, requirements.txt, pyproject.toml) are kept visible.
+backend/**/*.py
+backend/tests/
+backend/prisma/seed.py
+
+# ── Secrets & Credentials (NEVER commit these) ────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.csr
+*.cer
+secrets/
+railwayenv.md
+*_secret*
+*_private*
+*credentials*
+*serviceAccountKey*
+*.json.secret
+
+# ── Database & Migrations (private) ───────────────────────────────
+backend/infrastructure/database/migrations/
+
+# ── Docker (local overrides only) ─────────────────────────────────
+docker-compose.override.yml
+
+# ── Flutter / Dart ────────────────────────────────────────────────
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+.metadata
+**/build/
+*.iml
+*.ipr
+*.iws
+coverage/
+mobile/.dart_tool/
+mobile/build/
+mobile/.idea/
+
+# ── Node.js / Next.js ─────────────────────────────────────────────
+node_modules/
+.next/
+out/
+.cache/
+package-lock.json
+.turbo/
+.vercel/
+
+# ── Testing & Coverage ────────────────────────────────────────────
+htmlcov/
+.coverage
+.coverage.*
+.pytest_cache/
+coverage.xml
+*.cover
+lcov.info
+
+# ── Logs ──────────────────────────────────────────────────────────
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pip-log.txt
+
+# ── OS & System Files ─────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ── Build Artifacts ───────────────────────────────────────────────
+*.apk
+*.aab
+*.ipa
+*.app
+
+# ── Exception: APK served by landing page ─────────────────────────
+!landing/public/assets/quickplus.apk

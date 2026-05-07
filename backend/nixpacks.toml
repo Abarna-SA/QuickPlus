@@ -1,0 +1,12 @@
+# Quick+ PhishGuard — Nixpacks config (Railway fallback if not using Dockerfile)
+[phases.setup]
+nixPkgs = ["python311", "openssl"]
+
+[phases.install]
+cmds = ["pip install -r requirements.txt"]
+
+[phases.build]
+cmds = ["prisma generate --schema=infrastructure/database/schema.prisma"]
+
+[start]
+cmd = "prisma db push --schema=infrastructure/database/schema.prisma --skip-generate && gunicorn main:app -k uvicorn.workers.UvicornWorker --bind 0.0.0.0:$PORT --workers 2 --timeout 120"

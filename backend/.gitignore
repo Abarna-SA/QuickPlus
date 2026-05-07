@@ -1,0 +1,61 @@
+# ═══════════════════════════════════════════════════════════════════
+# Quick+ Backend — .gitignore
+# SOURCE CODE IS PRIVATE. Only build/config files are exposed.
+# ═══════════════════════════════════════════════════════════════════
+
+# ── Block ALL Python source by default ────────────────────────────
+*.py
+
+# ── Explicitly allow only safe config/meta files ──────────────────
+# (Root .gitignore already blocks backend/**/*.py — this is a failsafe)
+
+# ── Secrets & Credentials (NEVER) ─────────────────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.csr
+secrets/
+railwayenv.md
+*_secret*
+*credentials*
+
+# ── Python Runtime ────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.so
+
+# ── Virtual Environment ───────────────────────────────────────────
+.venv/
+venv/
+
+# ── IDE ───────────────────────────────────────────────────────────
+.idea/
+.vscode/
+pyrightconfig.json
+
+# ── Testing & Coverage ────────────────────────────────────────────
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+tests/
+
+# ── Logs ──────────────────────────────────────────────────────────
+*.log
+
+# ── OS ────────────────────────────────────────────────────────────
+.DS_Store
+
+# ── Prisma generated client (auto-generated on deploy) ────────────
+infrastructure/database/generated/
+prisma/seed.py
